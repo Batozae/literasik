@@ -62,16 +62,30 @@ describe("scoring.ts", () => {
       expect(res.progressPercent).toBe(0);
     });
 
-    it("transitions to level 5 (max level) at 350+ points", () => {
+    it("transitions to level 5 at 350 points and progresses toward level 6", () => {
       const res = calculateLevel(350);
       expect(res.level).toBe(5);
       expect(res.currentLevelThreshold).toBe(350);
+      expect(res.nextLevelThreshold).toBe(450);
+      expect(res.pointsToNext).toBe(100);
+      expect(res.progressPercent).toBe(0);
+
+      const resMid = calculateLevel(400);
+      expect(resMid.level).toBe(5);
+      expect(resMid.pointsToNext).toBe(50);
+      expect(resMid.progressPercent).toBe(50);
+    });
+
+    it("transitions to level 10 (max level) at 850+ points", () => {
+      const res = calculateLevel(850);
+      expect(res.level).toBe(10);
+      expect(res.currentLevelThreshold).toBe(850);
       expect(res.nextLevelThreshold).toBeNull();
       expect(res.pointsToNext).toBe(0);
       expect(res.progressPercent).toBe(100);
 
-      const resOver = calculateLevel(500);
-      expect(resOver.level).toBe(5);
+      const resOver = calculateLevel(1100);
+      expect(resOver.level).toBe(10);
       expect(resOver.nextLevelThreshold).toBeNull();
       expect(resOver.pointsToNext).toBe(0);
       expect(resOver.progressPercent).toBe(100);

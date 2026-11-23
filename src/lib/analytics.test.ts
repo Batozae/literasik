@@ -9,6 +9,9 @@ import {
   computeStudentStatus,
   computePillarScores,
   computeTrendExtended,
+  computeStatusDistribution,
+  computeClassComparison,
+  computePriorityInsight,
   sanitizeCsvCell,
   toCsvRow,
   buildCsv,
@@ -362,5 +365,176 @@ describe("buildCsv", () => {
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain("Nama,Nilai");
     expect(csv).toContain("Andi,90");
+  });
+});
+
+// ── Decision Support helpers ──────────────────────────────────────────────────
+
+describe("computeStatusDistribution", () => {
+  it("mengembalikan 4 status dengan count 0 bila daftar siswa kosong", () => {
+    const dist = computeStatusDistribution([]);
+    expect(dist).toHaveLength(4);
+    expect(dist.every((d) => d.count === 0 && d.percentage === 0)).toBe(true);
+  });
+
+  it("menghitung jumlah dan persentase 4 status dalam urutan prioritas", () => {
+    const dist = computeStatusDistribution([
+      "Aman",
+      "Aman",
+      "Pantau",
+      "Perlu Pendampingan",
+      "Belum Cukup Data",
+    ]);
+    expect(dist.map((d) => [d.status, d.count, d.percentage])).toEqual([
+      ["Perlu Pendampingan", 1, 20],
+      ["Pantau", 1, 20],
+      ["Belum Cukup Data", 1, 20],
+      ["Aman", 2, 40],
+    ]);
+  });
+});
+
+describe("computeClassComparison", () => {
+  it("menghitung akurasi, partisipasi, dan siswa prioritas terpisah per kelas", () => {
+    const result = computeClassComparison({
+      classes: [
+        { id: 1, name: "7A" },
+        { id: 2, name: "7B" },
+      ],
+      students: [
+        { id: 10, classId: 1, status: "Aman" },
+        { id: 11, classId: 1, status: "Pantau" },
+        { id: 20, classId: 2, status: "Perlu Pendampingan" },
+      ],
+      wajibAnswers: [
+        makeAnswer({ studentId: 10, topicId: 1, isCorrect: true }),
+        makeAnswer({ studentId: 11, topicId: 1, isCorrect: true }),
+        makeAnswer({ studentId: 20, topicId: 1, isCorrect: false }),
+        makeAnswer({ studentId: 20, topicId: 1, isCorrect: true }),
+      ],
+      completedWajibSessionsByStudent: new Map([
+        [10, [101, 102]],
+        [11, [101]],
+        [20, [101]],
+      ]),
+      openAssessmentCount: 2,
+    });
+
+    expect(result).toEqual([
+      {
+        classId: 1,
+        className: "7A",
+        studentCount: 2,
+        avgWajibAccuracy: 1,
+        participationRate: 0.75,
+        needsAttentionCount: 0,
+        watchCount: 1,
+      },
+      {
+        classId: 2,
+        className: "7B",
+        studentCount: 1,
+        avgWajibAccuracy: 0.5,
+        participationRate: 0.5,
+        needsAttentionCount: 1,
+        watchCount: 0,
+      },
+    ]);
+  });
+
+  it("mengembalikan null bila kelas belum memiliki jawaban atau asesmen terbuka", () => {
+    const result = computeClassComparison({
+      classes: [{ id: 1, name: "7A" }],
+      students: [{ id: 10, classId: 1, status: "Belum Cukup Data" }],
+      wajibAnswers: [],
+      completedWajibSessionsByStudent: new Map(),
+      openAssessmentCount: 0,
+    });
+
+    expect(result[0].avgWajibAccuracy).toBeNull();
+    expect(result[0].participationRate).toBeNull();
+  });
+});
+
+describe("computePriorityInsight", () => {
+  it("memilih materi tersulit dan kelas terendah saat ada >= 2 kelas", () => {
+    const insight = computePriorityInsight({
+      topicDifficulties: [
+        {
+          topicId: 1,
+          topicName: "Phishing",
+          pillarCode: "KEAMANAN",
+          totalAnswers: 20,
+          correctAnswers: 9,
+          accuracy: 0.45,
+          category: "Sulit",
+        },
+        {
+          topicId: 2,
+          topicName: "Kata Sandi",
+          pillarCode: "KEAMANAN",
+          totalAnswers: 20,
+          correctAnswers: 13,
+          accuracy: 0.65,
+          category: "Sedang",
+        },
+      ],
+      studentStatuses: [
+        "Perlu Pendampingan",
+        "Perlu Pendampingan",
+        "Pantau",
+        "Belum Cukup Data",
+        "Aman",
+      ],
+      classComparisons: [
+        {
+          classId: 1,
+          className: "7A",
+          studentCount: 30,
+          avgWajibAccuracy: 0.78,
+          participationRate: 0.9,
+          needsAttentionCount: 1,
+          watchCount: 2,
+        },
+        {
+          classId: 2,
+          className: "7B",
+          studentCount: 30,
+          avgWajibAccuracy: 0.62,
+          participationRate: 0.85,
+          needsAttentionCount: 3,
+          watchCount: 4,
+        },
+      ],
+    });
+
+    expect(insight.hardTopicsCount).toBe(1);
+    expect(insight.mediumTopicsCount).toBe(1);
+    expect(insight.hardestTopic?.topicName).toBe("Phishing");
+    expect(insight.needsAttentionCount).toBe(2);
+    expect(insight.watchCount).toBe(1);
+    expect(insight.noDataCount).toBe(1);
+    expect(insight.lowestClass?.className).toBe("7B");
+  });
+
+  it("tidak menandai lowestClass saat hanya 1 kelas terfilter", () => {
+    const insight = computePriorityInsight({
+      topicDifficulties: [],
+      studentStatuses: ["Aman"],
+      classComparisons: [
+        {
+          classId: 1,
+          className: "7A",
+          studentCount: 30,
+          avgWajibAccuracy: 0.78,
+          participationRate: 0.9,
+          needsAttentionCount: 0,
+          watchCount: 0,
+        },
+      ],
+    });
+
+    expect(insight.hardestTopic).toBeNull();
+    expect(insight.lowestClass).toBeNull();
   });
 });

@@ -39,7 +39,7 @@ Asumsi: tiap guru memegang **semua kelas satu angkatan**.
 | `WEAK_STUDENT_TOPIC_COUNT`  | 2            | `POINTS_WAJIB_BONUS`        | 20                     |
 | `LOW_OVERALL_THRESHOLD`     | 50%          | `POINTS_PRACTICE_CORRECT`   | 2                      |
 | `MIN_ANSWERS_OVERALL`       | 10           | `POINTS_PRACTICE_DAILY_CAP` | 20                     |
-| `MIN_ANSWERS_TOPIC_COHORT`  | 10           | `LEVEL_THRESHOLDS`          | [0, 60, 150, 250, 350] |
+| `MIN_ANSWERS_TOPIC_COHORT`  | 10           | `LEVEL_THRESHOLDS`          | [0, 60, 150, 250, 350, 450, 550, 650, 750, 850] |
 | `LEADERBOARD_TOP_N`         | 25           |                             |                        |
 
 ## 5. Aturan Bisnis (keputusan tetap)
@@ -194,5 +194,7 @@ _(Opsional F4 bila waktu ada: kolom "persentase benar per soal" di bank soal.)_
   2. Simulasi jendela langsung ASM-06 (`openAssessmentNowAction`, `closeAssessmentNowAction`): "Buka sekarang" hanya untuk status Dijadwalkan dan mengubah `opensAt` ke waktu server sekarang; "Tutup sekarang" hanya untuk status Berlangsung, memfinalisasi seluruh sesi WAJIB yang belum selesai tanpa bonus waktu (`finalizeExpiredSession`), serta mengubah `closesAt` ke waktu server sekarang sehingga pembahasan, materi latihan, dan analitik langsung terbuka/terbarui.
   3. Latihan mandiri & rekomendasi guru SIS-07 & ASM-05 (`src/app/siswa/latihan/page.tsx`, `src/app/siswa/actions.ts`, `src/app/siswa/sesi/*`): siswa dapat mengerjakan latihan rekomendasi guru (label "Rekomendasi Guru") maupun latihan mandiri per materi yang jendela WAJIB-nya sudah tertutup secara berulang, dengan umpan balik langsung per soal (benar/salah + penjelasan setelah menjawab sesuai D-11) dan poin latihan `+2/benar` dengan batas harian `20 poin/hari` (WIB) yang terisolasi dari analitik dan peringkat (D-01, D-05).
   4. Kolom opsional "% Benar" ditambahkan pada tabel Bank Soal (`/guru/soal`) berdasarkan jawaban sesi WAJIB (D-01).
+  5. Penguatan *decision support* dasbor guru (`/guru`, murni dari sesi WAJIB D-01 tanpa ambang baru): kartu ringkasan prioritas intervensi deterministik (D-02/D-03), diagram donat distribusi 4 status siswa (`StatusDistributionChart`), grafik perbandingan akurasi & partisipasi antar kelas (`ClassComparisonChart`), serta tab filter status cepat + pencarian lokal pada tabel daftar siswa (`StudentTableCard`).
+  6. Penyempurnaan ruang belajar siswa (`/siswa` & `/siswa/sesi/[id]`): tombol konfirmasi `Jawab` pada sesi WAJIB & LATIHAN agar siswa dapat mengganti pilihan sebelum mengirim, perluasan batas maksimum level menjadi **Level 10** (`LEVEL_THRESHOLDS = [0, 60, 150, 250, 350, 450, 550, 650, 750, 850]`) dengan rincian EXP di bawah bar progres, kartu penguasaan 4 pilar pribadi & rekomendasi latihan guru di Beranda, serta tampilan medali lencana fisik pada *Koleksi Lencana*.
 
 

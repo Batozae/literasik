@@ -12,5 +12,7 @@ export const POINTS_PRACTICE_CORRECT = 2;
 export const MIN_ANSWERS_OVERALL = 10;
 export const POINTS_PRACTICE_DAILY_CAP = 20;
 export const MIN_ANSWERS_TOPIC_COHORT = 10;
-export const LEVEL_THRESHOLDS = [0, 60, 150, 250, 350] as const;
+export const LEVEL_THRESHOLDS = [
+  0, 60, 150, 250, 350, 450, 550, 650, 750, 850,
+] as const;
 export const LEADERBOARD_TOP_N = 25;

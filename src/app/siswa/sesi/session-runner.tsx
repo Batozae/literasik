@@ -66,9 +66,13 @@ export function SessionRunner({
   const isPractice = sessionKind === "LATIHAN";
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>(initialAnswers);
+  const [draftSelections, setDraftSelections] = useState<Record<number, number>>(
+    {},
+  );
   const [feedbackMap, setFeedbackMap] =
     useState<Record<number, PracticeAnswerFeedback>>(initialFeedback);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isFinishing, setIsFinishing] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -76,26 +80,67 @@ export function SessionRunner({
   const currentQuestion = questions[currentIndex];
   const totalQuestions = questions.length;
   const answeredCount = Object.keys(answers).length;
-  const currentSelectedOptionId = currentQuestion
+  const unsavedDraftCount = questions.filter(
+    (q) =>
+      draftSelections[q.id] !== undefined &&
+      draftSelections[q.id] !== answers[q.id],
+  ).length;
+  const currentSavedOptionId = currentQuestion
     ? answers[currentQuestion.id]
     : undefined;
+  const currentDraftOptionId = currentQuestion
+    ? draftSelections[currentQuestion.id]
+    : undefined;
+  const currentSelectedOptionId = currentDraftOptionId ?? currentSavedOptionId;
+  const hasUnsavedSelection =
+    currentDraftOptionId !== undefined &&
+    currentDraftOptionId !== currentSavedOptionId;
   const currentFeedback = currentQuestion
     ? feedbackMap[currentQuestion.id]
     : undefined;
 
-  async function handleSelectOption(optionId: number) {
+  function handleSelectOption(optionId: number) {
     if (!currentQuestion || isPending || isFinishing) return;
     // Pada sesi LATIHAN, soal yang sudah dijawab dan sudah menampilkan pembahasan dikunci
     if (isPractice && feedbackMap[currentQuestion.id]) return;
 
     const questionId = currentQuestion.id;
-    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+    setDraftSelections((prev) => ({ ...prev, [questionId]: optionId }));
     setSaveStatus(null);
+    setSaveError(null);
+  }
+
+  function handleSubmitAnswer() {
+    if (
+      !currentQuestion ||
+      !hasUnsavedSelection ||
+      currentDraftOptionId === undefined ||
+      isPending ||
+      isFinishing
+    ) {
+      return;
+    }
+    if (isPractice && feedbackMap[currentQuestion.id]) return;
+
+    const questionId = currentQuestion.id;
+    const chosenOptionId = currentDraftOptionId;
+    setSaveStatus(null);
+    setSaveError(null);
 
     startTransition(async () => {
       try {
-        const result = await saveAnswerAction(sessionId, questionId, optionId);
+        const result = await saveAnswerAction(
+          sessionId,
+          questionId,
+          chosenOptionId,
+        );
         if (result.success) {
+          setAnswers((prev) => ({ ...prev, [questionId]: chosenOptionId }));
+          setDraftSelections((prev) => {
+            const next = { ...prev };
+            delete next[questionId];
+            return next;
+          });
           if (isPractice && result.feedback) {
             setFeedbackMap((prev) => ({
               ...prev,
@@ -107,10 +152,12 @@ export function SessionRunner({
           }
         } else if (result.expired) {
           window.location.reload();
+        } else {
+          setSaveError(result.message || "Gagal menyimpan jawaban. Coba lagi.");
         }
       } catch (err) {
         console.error("Gagal menyimpan jawaban:", err);
-        setSaveStatus("Gagal menyimpan jawaban. Coba lagi.");
+        setSaveError("Gagal menyimpan jawaban. Coba lagi.");
       }
     });
   }
@@ -207,6 +254,9 @@ export function SessionRunner({
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         {questions.map((q, idx) => {
           const isAnswered = answers[q.id] !== undefined;
+          const hasDraft =
+            draftSelections[q.id] !== undefined &&
+            draftSelections[q.id] !== answers[q.id];
           const isCurrent = idx === currentIndex;
           const qFeedback = feedbackMap[q.id];
 
@@ -217,6 +267,8 @@ export function SessionRunner({
             stateClass = qFeedback.isCorrect
               ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
               : "bg-rose-50 text-rose-700 hover:bg-rose-100";
+          } else if (hasDraft) {
+            stateClass = "bg-amber-50 text-amber-700 hover:bg-amber-100";
           } else if (isAnswered) {
             stateClass = "bg-emerald-50 text-emerald-700 hover:bg-emerald-100";
           }
@@ -227,6 +279,7 @@ export function SessionRunner({
               onClick={() => {
                 setCurrentIndex(idx);
                 setSaveStatus(null);
+                setSaveError(null);
               }}
               disabled={isFinishing}
               className={cn(
@@ -249,7 +302,21 @@ export function SessionRunner({
               Soal {currentIndex + 1} dari {totalQuestions}
             </span>
 
-            {!isPractice && saveStatus && (
+            {saveError && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {saveError}
+              </span>
+            )}
+
+            {!saveError && hasUnsavedSelection && !(isPractice && currentFeedback) && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                <AlertCircle className="h-3.5 w-3.5" />
+                Belum dikirim
+              </span>
+            )}
+
+            {!saveError && !hasUnsavedSelection && !isPractice && saveStatus && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {saveStatus}
@@ -374,6 +441,50 @@ export function SessionRunner({
             );
           })}
 
+          {/* Tombol Konfirmasi Jawab (siswa bebas ganti pilihan sebelum menekan Jawab) */}
+          {!(isPractice && currentFeedback) && (
+            <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-slate-600">
+                {!currentSelectedOptionId
+                  ? "Pilih salah satu jawaban di atas, lalu tekan tombol Jawab."
+                  : hasUnsavedSelection
+                    ? isPractice
+                      ? "Pilihan siap dikirim. Kamu masih bisa mengganti pilihan sebelum menekan Jawab."
+                      : currentSavedOptionId
+                        ? "Pilihan baru belum disimpan. Tekan Jawab untuk menyimpan perubahan."
+                        : "Pilihan belum dikirim. Tekan Jawab untuk menyimpan jawabanmu."
+                    : "Jawaban sudah tersimpan. Pilih opsi lain lalu tekan Jawab jika ingin mengubahnya."}
+              </p>
+              <Button
+                type="button"
+                onClick={handleSubmitAnswer}
+                disabled={!hasUnsavedSelection || isPending || isFinishing}
+                className={cn(
+                  "shrink-0 gap-1.5 rounded-xl px-5 font-semibold transition-all active:scale-95",
+                  !hasUnsavedSelection && !isPractice && currentSavedOptionId
+                    ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-50 disabled:opacity-100"
+                    : isPractice
+                      ? "bg-teal-600 text-white hover:bg-teal-700"
+                      : "bg-indigo-900 text-white hover:bg-indigo-800",
+                )}
+              >
+                {isPending ? (
+                  <span>Menyimpan...</span>
+                ) : !hasUnsavedSelection && !isPractice && currentSavedOptionId ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    <span>Tersimpan</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Jawab</span>
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+
           {/* Umpan Balik Langsung Khusus LATIHAN (D-04, D-11) */}
           {isPractice && currentFeedback && (
             <div className="mt-4 space-y-3 pt-2">
@@ -436,6 +547,7 @@ export function SessionRunner({
             if (currentIndex > 0) {
               setCurrentIndex(currentIndex - 1);
               setSaveStatus(null);
+              setSaveError(null);
             }
           }}
           disabled={currentIndex === 0 || isFinishing}
@@ -450,6 +562,7 @@ export function SessionRunner({
             onClick={() => {
               setCurrentIndex(currentIndex + 1);
               setSaveStatus(null);
+              setSaveError(null);
             }}
             disabled={isFinishing}
             className="gap-1 rounded-lg bg-indigo-900 px-4 font-semibold text-white transition-all hover:bg-indigo-800 active:scale-95"
@@ -476,38 +589,47 @@ export function SessionRunner({
             <DialogTitle>
               {isPractice ? "Selesaikan Latihan?" : "Selesaikan Asesmen?"}
             </DialogTitle>
-            <DialogDescription className="space-y-2 pt-2 text-slate-600">
-              <p>
-                Kamu telah menjawab{" "}
-                <strong className="text-slate-900">{answeredCount}</strong> dari{" "}
-                <strong className="text-slate-900">{totalQuestions}</strong>{" "}
-                soal.
-              </p>
-              {answeredCount < totalQuestions && (
-                <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
-                  <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600" />
-                  <span>
-                    {isPractice
-                      ? `Masih ada ${totalQuestions - answeredCount} soal latihan yang belum kamu jawab.`
-                      : `Perhatian: Masih ada ${totalQuestions - answeredCount} soal yang belum dijawab. Soal yang belum dijawab akan dihitung salah dan kamu tidak mendapatkan bonus ketepatan waktu.`}
-                  </span>
-                </div>
-              )}
-              {answeredCount === totalQuestions && !isPractice && (
-                <p className="rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-700">
-                  Hebat! Semua soal sudah dijawab. Kamu berhak mendapatkan bonus
-                  20 poin ketepatan waktu jika selesai sebelum jendela asesmen
-                  ditutup.
-                </p>
-              )}
-              {answeredCount === totalQuestions && isPractice && (
-                <p className="rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-700">
-                  Semua soal latihan sudah kamu kerjakan! Klik selesai untuk
-                  menyimpan sesi latihanmu.
-                </p>
-              )}
+            <DialogDescription className="text-slate-600">
+              Kamu telah menjawab{" "}
+              <strong className="text-slate-900">{answeredCount}</strong> dari{" "}
+              <strong className="text-slate-900">{totalQuestions}</strong> soal.
             </DialogDescription>
           </DialogHeader>
+
+          {unsavedDraftCount > 0 && (
+            <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                Ada <strong>{unsavedDraftCount} soal</strong> yang sudah kamu
+                pilih opsinya tetapi belum menekan tombol{" "}
+                <strong>Jawab</strong>. Kembali periksa dan tekan{" "}
+                <strong>Jawab</strong> terlebih dahulu agar jawabanmu tersimpan.
+              </span>
+            </div>
+          )}
+
+          {answeredCount < totalQuestions && (
+            <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                {isPractice
+                  ? `Masih ada ${totalQuestions - answeredCount} soal latihan yang belum kamu jawab.`
+                  : `Perhatian: Masih ada ${totalQuestions - answeredCount} soal yang belum dijawab. Soal yang belum dijawab akan dihitung salah dan kamu tidak mendapatkan bonus ketepatan waktu.`}
+              </span>
+            </div>
+          )}
+          {answeredCount === totalQuestions && !isPractice && (
+            <p className="rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-700">
+              Hebat! Semua soal sudah dijawab. Kamu berhak mendapatkan bonus 20
+              poin ketepatan waktu jika selesai sebelum jendela asesmen ditutup.
+            </p>
+          )}
+          {answeredCount === totalQuestions && isPractice && (
+            <p className="rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-700">
+              Semua soal latihan sudah kamu kerjakan! Klik selesai untuk
+              menyimpan sesi latihanmu.
+            </p>
+          )}
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
               variant="secondary"

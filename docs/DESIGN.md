@@ -128,6 +128,9 @@
 - Warna pilar: Kecakapan `indigo-600` (`#4F46E5`), Etika `teal-600` (`#0D9488`), Keamanan `sky-600` (`#0284C7`), Budaya `violet-600` (`#7C3AED`). **Jangan memakai warna status** (emerald/amber/rose) untuk pilar.
 - `PillarChart`: tata letak 2 kolom di desktop — legenda interaktif di kiri (hover/klik menyorot batang pilar tertentu) dan diagram batang Recharts di kanan.
 - `TrendChart`: garis `indigo-600` (`#4F46E5`) dengan `ReferenceLine` `60%` (`rose`) dan `80%` (`emerald`) + **catatan wajib D-08 di bawah grafik**. Pilar tanpa data tampil `"Belum ada data"`.
+- `StatusDistributionChart`: diagram donat interaktif proporsi 4 status siswa D-03 (`Perlu Pendampingan` rose, `Pantau` amber, `Belum Cukup Data` slate, `Aman` emerald) dengan legenda interaktif dan jumlah siswa di tengah.
+- `ClassComparisonChart`: diagram batang berkelompok membandingkan **Akurasi Wajib (%)** (`indigo-600`) dan **Partisipasi Wajib (%)** (`teal-600`) antar kelas yang diajar guru beserta ringkasan jumlah *Perlu Pendampingan* & *Pantau* per kelas.
+- `StudentTableCard` (`src/app/guru/student-table.tsx`): tabel daftar siswa dengan tab filter cepat 4 status D-03, pencarian lokal nama/materi lemah, dan tampilan ringkas daftar materi lemah per siswa.
 
 ## 8. Sesi Pengerjaan dan Peringkat
 

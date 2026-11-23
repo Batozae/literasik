@@ -353,6 +353,213 @@ export function computeTrendExtended(
 }
 
 // ─────────────────────────────────────────────
+// Decision Support: Distribusi Status Siswa (D-03)
+// ─────────────────────────────────────────────
+
+export interface StatusDistributionItem {
+  status: StudentStatus;
+  count: number;
+  percentage: number; // 0..100
+}
+
+const STATUS_DISPLAY_ORDER: StudentStatus[] = [
+  "Perlu Pendampingan",
+  "Pantau",
+  "Belum Cukup Data",
+  "Aman",
+];
+
+/**
+ * Menghitung distribusi 4 status siswa (D-03) dari hasil evaluasi sesi WAJIB.
+ */
+export function computeStatusDistribution(
+  statuses: StudentStatus[],
+): StatusDistributionItem[] {
+  const counts = new Map<StudentStatus, number>();
+  for (const status of STATUS_DISPLAY_ORDER) {
+    counts.set(status, 0);
+  }
+  for (const status of statuses) {
+    counts.set(status, (counts.get(status) ?? 0) + 1);
+  }
+
+  const total = statuses.length;
+  return STATUS_DISPLAY_ORDER.map((status) => {
+    const count = counts.get(status) ?? 0;
+    const percentage = total > 0 ? Math.round((count / total) * 1000) / 10 : 0;
+    return { status, count, percentage };
+  });
+}
+
+// ─────────────────────────────────────────────
+// Decision Support: Perbandingan Antar Kelas (D-01, D-03, D-08)
+// ─────────────────────────────────────────────
+
+export interface ClassComparisonItem {
+  classId: number;
+  className: string;
+  studentCount: number;
+  avgWajibAccuracy: number | null; // 0..1
+  participationRate: number | null; // 0..1
+  needsAttentionCount: number;
+  watchCount: number;
+}
+
+/**
+ * Membandingkan akurasi WAJIB, partisipasi WAJIB, dan jumlah siswa prioritas antar kelas.
+ */
+export function computeClassComparison(params: {
+  classes: { id: number; name: string }[];
+  students: { id: number; classId: number; status: StudentStatus }[];
+  wajibAnswers: RawAnswer[];
+  completedWajibSessionsByStudent: Map<number, number[]>;
+  openAssessmentCount: number;
+}): ClassComparisonItem[] {
+  const {
+    classes,
+    students,
+    wajibAnswers,
+    completedWajibSessionsByStudent,
+    openAssessmentCount,
+  } = params;
+
+  const studentToClass = new Map<number, number>();
+  for (const s of students) {
+    studentToClass.set(s.id, s.classId);
+  }
+
+  const answerStatsByClass = new Map<number, { total: number; correct: number }>();
+  for (const a of wajibAnswers) {
+    const classId = studentToClass.get(a.studentId);
+    if (classId === undefined) continue;
+    const prev = answerStatsByClass.get(classId) ?? { total: 0, correct: 0 };
+    prev.total += 1;
+    if (a.isCorrect) prev.correct += 1;
+    answerStatsByClass.set(classId, prev);
+  }
+
+  return classes.map((cls) => {
+    const classStudents = students.filter((s) => s.classId === cls.id);
+    const studentCount = classStudents.length;
+
+    const totalExpected = openAssessmentCount * studentCount;
+    let totalCompleted = 0;
+    let needsAttentionCount = 0;
+    let watchCount = 0;
+
+    for (const s of classStudents) {
+      totalCompleted += completedWajibSessionsByStudent.get(s.id)?.length ?? 0;
+      if (s.status === "Perlu Pendampingan") needsAttentionCount += 1;
+      else if (s.status === "Pantau") watchCount += 1;
+    }
+
+    const ans = answerStatsByClass.get(cls.id);
+    const avgWajibAccuracy =
+      ans && ans.total > 0 ? ans.correct / ans.total : null;
+    const participationRate =
+      totalExpected > 0 ? totalCompleted / totalExpected : null;
+
+    return {
+      classId: cls.id,
+      className: cls.name,
+      studentCount,
+      avgWajibAccuracy,
+      participationRate,
+      needsAttentionCount,
+      watchCount,
+    };
+  });
+}
+
+// ─────────────────────────────────────────────
+// Decision Support: Ringkasan Prioritas Intervensi (D-02, D-03)
+// ─────────────────────────────────────────────
+
+export interface PriorityInsight {
+  hardTopicsCount: number;
+  mediumTopicsCount: number;
+  hardestTopic: {
+    topicId: number;
+    topicName: string;
+    accuracy: number;
+    category: "Sulit" | "Sedang";
+  } | null;
+  needsAttentionCount: number;
+  watchCount: number;
+  noDataCount: number;
+  lowestClass: {
+    classId: number;
+    className: string;
+    avgWajibAccuracy: number;
+    needsAttentionCount: number;
+  } | null;
+}
+
+/**
+ * Menyusun ringkasan prioritas deterministik berbasis aturan D-02 & D-03.
+ */
+export function computePriorityInsight(params: {
+  topicDifficulties: TopicDifficulty[];
+  studentStatuses: StudentStatus[];
+  classComparisons: ClassComparisonItem[];
+}): PriorityInsight {
+  const { topicDifficulties, studentStatuses, classComparisons } = params;
+
+  const hardTopics = topicDifficulties.filter((t) => t.category === "Sulit");
+  const mediumTopics = topicDifficulties.filter((t) => t.category === "Sedang");
+  const actionableTopics = [...hardTopics, ...mediumTopics].filter(
+    (t): t is TopicDifficulty & { accuracy: number; category: "Sulit" | "Sedang" } =>
+      t.accuracy !== null,
+  );
+  actionableTopics.sort((a, b) => a.accuracy - b.accuracy);
+  const firstActionable = actionableTopics[0] ?? null;
+
+  let needsAttentionCount = 0;
+  let watchCount = 0;
+  let noDataCount = 0;
+  for (const status of studentStatuses) {
+    if (status === "Perlu Pendampingan") needsAttentionCount += 1;
+    else if (status === "Pantau") watchCount += 1;
+    else if (status === "Belum Cukup Data") noDataCount += 1;
+  }
+
+  const classesWithAcc = classComparisons.filter(
+    (c): c is ClassComparisonItem & { avgWajibAccuracy: number } =>
+      c.avgWajibAccuracy !== null,
+  );
+  let lowestClass: PriorityInsight["lowestClass"] = null;
+  if (classComparisons.length >= 2 && classesWithAcc.length >= 2) {
+    const sorted = [...classesWithAcc].sort(
+      (a, b) => a.avgWajibAccuracy - b.avgWajibAccuracy,
+    );
+    const lowest = sorted[0];
+    lowestClass = {
+      classId: lowest.classId,
+      className: lowest.className,
+      avgWajibAccuracy: lowest.avgWajibAccuracy,
+      needsAttentionCount: lowest.needsAttentionCount,
+    };
+  }
+
+  return {
+    hardTopicsCount: hardTopics.length,
+    mediumTopicsCount: mediumTopics.length,
+    hardestTopic: firstActionable
+      ? {
+          topicId: firstActionable.topicId,
+          topicName: firstActionable.topicName,
+          accuracy: firstActionable.accuracy,
+          category: firstActionable.category,
+        }
+      : null,
+    needsAttentionCount,
+    watchCount,
+    noDataCount,
+    lowestClass,
+  };
+}
+
+// ─────────────────────────────────────────────
 // Ekspor CSV helper (D-09)
 // ─────────────────────────────────────────────
 

@@ -2,9 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  ArrowRight,
   BookOpen,
+  CheckCircle2,
   Download,
   GraduationCap,
+  Lightbulb,
   Medal,
   TrendingUp,
   UserCheck,
@@ -20,7 +23,13 @@ import { formatWibDateTime, getAssessmentStatus } from "@/lib/schedule";
 import { getInitials, PODIUM_STYLES } from "@/lib/podium";
 import { createPracticeFromTopicAction } from "@/app/guru/actions";
 import { FilterBar } from "@/app/guru/filter-bar";
-import { PillarChart, TrendChart } from "@/app/guru/dashboard-charts";
+import {
+  ClassComparisonChart,
+  PillarChart,
+  StatusDistributionChart,
+  TrendChart,
+} from "@/app/guru/dashboard-charts";
+import { StudentTableCard } from "@/app/guru/student-table";
 import {
   AssessmentCalendar,
   type CalendarAssessmentItem,
@@ -170,16 +179,7 @@ async function DashboardContent({
       )
     : data.topicDifficulties;
 
-  const filteredStudents = searchQuery
-    ? data.studentRows.filter(
-        (row) =>
-          row.name.toLowerCase().includes(searchQuery) ||
-          row.className.toLowerCase().includes(searchQuery) ||
-          row.status.toLowerCase().includes(searchQuery),
-      )
-    : data.studentRows;
-
-  const sortedStudents = [...filteredStudents].sort((a, b) => {
+  const sortedStudents = [...data.studentRows].sort((a, b) => {
     const order = {
       "Perlu Pendampingan": 0,
       Pantau: 1,
@@ -190,6 +190,12 @@ async function DashboardContent({
     if (diff !== 0) return diff;
     return a.name.localeCompare(b.name, "id");
   });
+
+  const insight = data.priorityInsight;
+  const hasUrgentPriority =
+    insight.hardTopicsCount > 0 || insight.needsAttentionCount > 0;
+  const hasModeratePriority =
+    insight.mediumTopicsCount > 0 || insight.watchCount > 0;
 
   const exportQueryString = new URLSearchParams({
     ...(searchParams.classId ? { classId: searchParams.classId } : {}),
@@ -206,7 +212,7 @@ async function DashboardContent({
   }).toString();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Banner Pencarian Aktif */}
       {searchQuery && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
@@ -323,194 +329,205 @@ async function DashboardContent({
         </div>
       </div>
 
-      {/* Baris 3: Grid 2 Kolom Utama */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Kolom Kiri */}
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          {/* Kalender & Jadwal Asesmen */}
-          <Card className="rounded-2xl border-0 bg-white shadow-none">
-            <CardHeader className="pb-1">
-              <CardTitle className="text-base font-bold text-slate-900">
-                Kalender &amp; Jadwal Asesmen
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AssessmentCalendar
-                assessments={calendarAssessments}
-                initialNowIso={now.toISOString()}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Agenda Asesmen Terbaru */}
-          <Card className="rounded-2xl border-0 bg-white shadow-none">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-1">
-              <CardTitle className="text-base font-bold text-slate-900">
-                Agenda Asesmen
-              </CardTitle>
-              <Link
-                href="/guru/asesmen"
-                className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      {/* Ringkasan Prioritas Intervensi (deterministik berbasis D-02 & D-03) */}
+      {data.kpi.totalStudents > 0 && (
+        <div className="relative overflow-hidden rounded-2xl bg-white p-4 pl-6">
+          <span
+            aria-hidden="true"
+            className={`absolute inset-y-0 left-0 w-1.5 ${
+              hasUrgentPriority
+                ? "bg-rose-500"
+                : hasModeratePriority
+                  ? "bg-amber-400"
+                  : "bg-emerald-500"
+            }`}
+          />
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-3">
+              <div
+                className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  hasUrgentPriority
+                    ? "bg-rose-500 text-white"
+                    : hasModeratePriority
+                      ? "bg-amber-400 text-slate-950"
+                      : "bg-emerald-500 text-white"
+                }`}
               >
-                Lihat Semua
-              </Link>
-            </CardHeader>
-            <CardContent>
-              {agendaAssessments.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  Belum ada asesmen wajib yang dijadwalkan.
+                {hasUrgentPriority ? (
+                  <AlertCircle className="h-5 w-5" />
+                ) : hasModeratePriority ? (
+                  <Lightbulb className="h-5 w-5" />
+                ) : (
+                  <CheckCircle2 className="h-5 w-5" />
+                )}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <p
+                  className={`text-xs font-bold uppercase tracking-wide ${
+                    hasUrgentPriority
+                      ? "text-rose-700"
+                      : hasModeratePriority
+                        ? "text-amber-700"
+                        : "text-emerald-700"
+                  }`}
+                >
+                  {hasUrgentPriority
+                    ? "Ringkasan Prioritas Intervensi"
+                    : hasModeratePriority
+                      ? "Ringkasan Pemantauan"
+                      : "Ringkasan Capaian Kelas"}
                 </p>
-              ) : (
-                <div className="space-y-1">
-                  {agendaAssessments.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`/guru/asesmen/${item.id}`}
-                      className="-mx-3 block rounded-xl px-3 py-2 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900">
-                            {item.title}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {item.opensAtLabel}
-                          </p>
-                        </div>
-                        <StatusBadge
-                          status={
-                            item.status === "Ditutup"
-                              ? "Selesai"
-                              : item.status === "Berlangsung"
-                                ? "Berlangsung"
-                                : "Dijadwalkan"
-                          }
-                        />
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                        {item.topicName
-                          ? `Materi: ${item.topicName} (${item.opensAtLabel} s.d. ${item.closesAtLabel}).`
-                          : `Jendela pengerjaan: ${item.opensAtLabel} s.d. ${item.closesAtLabel}.`}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                <p className="text-sm leading-relaxed text-slate-700">
+                  {insight.hardestTopic ? (
+                    <>
+                      Materi prioritas terendah:{" "}
+                      <strong className="text-slate-900">
+                        {insight.hardestTopic.topicName}
+                      </strong>{" "}
+                      ({Math.round(insight.hardestTopic.accuracy * 100)}%,{" "}
+                      {insight.hardestTopic.category}
+                      {insight.hardTopicsCount > 0 ||
+                      insight.mediumTopicsCount > 0
+                        ? ` · total ${insight.hardTopicsCount} Sulit, ${insight.mediumTopicsCount} Sedang`
+                        : ""}
+                      ).{" "}
+                    </>
+                  ) : (
+                    <>Belum ada materi berkategori Sulit atau Sedang pada filter aktif. </>
+                  )}
+                  Terdapat{" "}
+                  <strong className="text-slate-900">
+                    {insight.needsAttentionCount} siswa Perlu Pendampingan
+                  </strong>{" "}
+                  dan{" "}
+                  <strong className="text-slate-900">
+                    {insight.watchCount} siswa Pantau
+                  </strong>
+                  {insight.noDataCount > 0
+                    ? ` (${insight.noDataCount} Belum Cukup Data)`
+                    : ""}
+                  .
+                  {insight.lowestClass ? (
+                    <>
+                      {" "}
+                      Kelas{" "}
+                      <strong className="text-slate-900">
+                        {insight.lowestClass.className}
+                      </strong>{" "}
+                      mencatat akurasi wajib terendah (
+                      {Math.round(insight.lowestClass.avgWajibAccuracy * 100)}%,{" "}
+                      {insight.lowestClass.needsAttentionCount} Perlu Pendampingan).
+                    </>
+                  ) : null}
+                </p>
+              </div>
+            </div>
 
-        {/* Kolom Kanan */}
-        <div className="flex flex-col gap-6 lg:col-span-7">
-          {/* GUR-03: Performa per Pilar */}
-          <Card
-            id="performa-pilar"
-            className="scroll-mt-20 rounded-2xl border-0 bg-white shadow-none"
-          >
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-1">
-              <CardTitle className="text-base font-bold text-slate-900">
-                Performa per Pilar
-              </CardTitle>
-              <span className="text-xs font-medium text-slate-500">
-                Klik atau arahkan ke pilar untuk menyorot (%)
-              </span>
-            </CardHeader>
-            <CardContent>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {insight.hardestTopic && (
+                <a
+                  href="#materi-tersulit"
+                  className="inline-flex items-center gap-1 rounded-xl bg-indigo-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-800"
+                >
+                  <span>Tindak Lanjuti Materi</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {(insight.needsAttentionCount > 0 || insight.watchCount > 0) && (
+                <a
+                  href="#daftar-siswa"
+                  className="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/80"
+                >
+                  <span>Lihat Siswa Prioritas</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Baris 3: Analitik Utama (Performa per Pilar & Distribusi Status Siswa) */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <Card
+          id="performa-pilar"
+          className="flex h-full scroll-mt-20 flex-col rounded-2xl border-0 bg-white shadow-none"
+        >
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Performa per Pilar
+            </CardTitle>
+            <span className="text-xs font-medium text-slate-500">
+              Klik atau arahkan ke pilar untuk menyorot (%)
+            </span>
+          </CardHeader>
+          <CardContent className="flex flex-1 items-center">
+            <div className="w-full">
               <PillarChart scores={data.pillarScores} />
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* GUR-08 Preview: Peraih Skor Tertinggi */}
-          <Card className="rounded-2xl border-0 bg-white shadow-none">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-1">
-              <CardTitle className="text-base font-bold text-slate-900">
-                Peraih Skor Tertinggi
-              </CardTitle>
-              <Link
-                href="/guru/peringkat"
-                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-              >
-                <GraduationCap className="h-3.5 w-3.5" />
-                <span>
-                  {primaryGroup
-                    ? `Angkatan ${primaryGroup.gradeLevel}: Top 25`
-                    : "Lihat Peringkat"}
-                </span>
-              </Link>
-            </CardHeader>
-            <CardContent>
-              {topThree.length === 0 ? (
-                <div className="flex h-40 items-center justify-center rounded-xl bg-slate-50">
-                  <p className="text-sm text-slate-500">
-                    Belum ada siswa dengan poin wajib.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {topThree.map((entry, idx) => {
-                    const style = PODIUM_STYLES[idx] ?? PODIUM_STYLES[2];
-                    return (
-                      <Link
-                        key={entry.studentId}
-                        href={`/guru/siswa/${entry.studentId}`}
-                        className={`flex flex-col items-center justify-between rounded-xl p-4 text-center transition-all duration-150 hover:-translate-y-1 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${style.card}`}
-                      >
-                        <div className="flex flex-col items-center">
-                          <div
-                            className={`flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold ${style.ring}`}
-                          >
-                            {getInitials(entry.name)}
-                          </div>
-                          <p className="mt-2 line-clamp-1 text-sm font-bold">
-                            {entry.formattedName}
-                          </p>
-                          <p className={`text-xs ${style.sub}`}>
-                            {entry.wajibPoints} Poin Wajib
-                          </p>
-                        </div>
-
-                        <div className="my-2">
-                          <p className="text-2xl font-extrabold tabular-nums tracking-tight">
-                            {(entry.wajibAccuracy * 100).toFixed(1)}%
-                          </p>
-                        </div>
-
-                        <div
-                          className={`inline-flex w-full items-center justify-center gap-1 rounded-lg px-3 py-1 text-xs font-bold ${style.pill}`}
-                        >
-                          <Medal className="h-3.5 w-3.5" />
-                          <span>{style.label}</span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* GUR-05: Tren Akurasi ditempatkan di Kolom Kanan agar tinggi kolom seimbang tanpa ruang kosong */}
-          <Card className="rounded-2xl border-0 bg-white shadow-none">
-            <CardHeader className="pb-1">
-              <CardTitle className="text-base font-bold text-slate-900">
-                Tren Akurasi per Asesmen
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <TrendChart points={trendSerialized} />
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="flex h-full flex-col rounded-2xl border-0 bg-white shadow-none">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Distribusi Status Siswa
+            </CardTitle>
+            <span className="text-xs font-medium text-slate-500">
+              Proporsi 4 kategori D-03
+            </span>
+          </CardHeader>
+          <CardContent className="flex flex-1 items-center">
+            <div className="w-full">
+              <StatusDistributionChart items={data.statusDistribution} />
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Baris 4: Materi Tersulit (GUR-04 + GUR-10) */}
-      <Card className="rounded-2xl border-0 bg-white shadow-none">
+      {/* Baris 4: Tren Akurasi & Perbandingan Antar Kelas */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <Card className="flex h-full flex-col rounded-2xl border-0 bg-white shadow-none">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Tren Akurasi per Asesmen
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1">
+            <TrendChart points={trendSerialized} />
+          </CardContent>
+        </Card>
+
+        <Card className="flex h-full flex-col rounded-2xl border-0 bg-white shadow-none">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Perbandingan Antar Kelas
+            </CardTitle>
+            <span className="text-xs font-medium text-slate-500">
+              Khusus sesi WAJIB
+            </span>
+          </CardHeader>
+          <CardContent className="flex-1">
+            <ClassComparisonChart
+              items={data.classComparisons}
+              isSingleClassFilter={selectedClassId !== null}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Baris 5: Materi Tersulit (GUR-04 + GUR-10) & Kalender Asesmen */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <Card
+          id="materi-tersulit"
+          className="flex h-full scroll-mt-20 flex-col rounded-2xl border-0 bg-white shadow-none xl:col-span-7"
+        >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base font-bold text-slate-900">
               Tingkat Kesulitan Materi
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1">
             {filteredTopics.length === 0 ? (
               <p className="text-sm text-slate-500">
                 {searchQuery
@@ -592,84 +609,163 @@ async function DashboardContent({
           </CardContent>
         </Card>
 
-      {/* Baris 5: Tabel Daftar Siswa (GUR-06) */}
-      <Card
-        id="daftar-siswa"
-        className="scroll-mt-20 rounded-2xl border-0 bg-white shadow-none"
-      >
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base font-bold text-slate-900">
-            Daftar Siswa ({sortedStudents.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {sortedStudents.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              {searchQuery
-                ? "Tidak ada siswa yang cocok dengan pencarian."
-                : "Belum ada siswa."}
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 text-xs font-medium uppercase tracking-wide text-slate-500">
-                    <th className="pb-2 text-left">Nama</th>
-                    <th className="pb-2 text-left">Kelas</th>
-                    <th className="pb-2 text-left">Status</th>
-                    <th className="pb-2 text-right">Jawaban</th>
-                    <th className="pb-2 text-right">Akurasi</th>
-                    <th className="pb-2 text-right">Poin Wajib</th>
-                    <th className="pb-2 text-right">Latihan</th>
-                    <th className="pb-2 text-right">Detail</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedStudents.map((row) => (
-                    <tr
-                      key={row.studentId}
-                      className="border-b border-slate-100/80 transition-colors last:border-0 hover:bg-slate-50"
+        <Card className="flex h-full flex-col rounded-2xl border-0 bg-white shadow-none xl:col-span-5">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Kalender &amp; Jadwal Asesmen
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1">
+            <AssessmentCalendar
+              assessments={calendarAssessments}
+              initialNowIso={now.toISOString()}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Baris 6: Peraih Skor Tertinggi (GUR-08 Preview) & Agenda Asesmen */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <Card className="flex h-full flex-col rounded-2xl border-0 bg-white shadow-none xl:col-span-7">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Peraih Skor Tertinggi
+            </CardTitle>
+            <Link
+              href="/guru/peringkat"
+              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <GraduationCap className="h-3.5 w-3.5" />
+              <span>
+                {primaryGroup
+                  ? `Angkatan ${primaryGroup.gradeLevel}: Top 25`
+                  : "Lihat Peringkat"}
+              </span>
+            </Link>
+          </CardHeader>
+          <CardContent className="flex flex-1 items-center">
+            {topThree.length === 0 ? (
+              <div className="flex h-40 w-full items-center justify-center rounded-xl bg-slate-50">
+                <p className="text-sm text-slate-500">
+                  Belum ada siswa dengan poin wajib.
+                </p>
+              </div>
+            ) : (
+              <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+                {topThree.map((entry, idx) => {
+                  const style = PODIUM_STYLES[idx] ?? PODIUM_STYLES[2];
+                  return (
+                    <Link
+                      key={entry.studentId}
+                      href={`/guru/siswa/${entry.studentId}`}
+                      className={`flex flex-col items-center justify-between rounded-xl p-4 text-center transition-all duration-150 hover:-translate-y-1 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${style.card}`}
                     >
-                      <td className="py-2 font-medium text-slate-900">
-                        {row.name}
-                      </td>
-                      <td className="py-2 text-slate-600">{row.className}</td>
-                      <td className="py-2">
-                        <StatusBadge status={row.status} />
-                      </td>
-                      <td className="py-2 text-right tabular-nums text-slate-600">
-                        {row.totalAnswers}
-                      </td>
-                      <td className="py-2 text-right tabular-nums text-slate-900">
-                        {row.overallAccuracy !== null
-                          ? `${(row.overallAccuracy * 100).toFixed(1)}%`
-                          : "—"}
-                      </td>
-                      <td className="py-2 text-right tabular-nums text-slate-900">
-                        {row.wajibPoints}
-                      </td>
-                      <td className="py-2 text-right tabular-nums text-slate-600">
-                        {row.practiceSessions}
-                      </td>
-                      <td className="py-2 text-right">
-                        <Link href={`/guru/siswa/${row.studentId}`}>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            className="rounded-lg bg-slate-100 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 active:scale-95"
-                          >
-                            Lihat
-                          </Button>
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                      <div className="flex flex-col items-center">
+                        <div
+                          className={`flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold ${style.ring}`}
+                        >
+                          {getInitials(entry.name)}
+                        </div>
+                        <p className="mt-2 line-clamp-1 text-sm font-bold">
+                          {entry.formattedName}
+                        </p>
+                        <p className={`text-xs ${style.sub}`}>
+                          {entry.wajibPoints} Poin Wajib
+                        </p>
+                      </div>
+
+                      <div className="my-2">
+                        <p className="text-2xl font-extrabold tabular-nums tracking-tight">
+                          {(entry.wajibAccuracy * 100).toFixed(1)}%
+                        </p>
+                      </div>
+
+                      <div
+                        className={`inline-flex w-full items-center justify-center gap-1 rounded-lg px-3 py-1 text-xs font-bold ${style.pill}`}
+                      >
+                        <Medal className="h-3.5 w-3.5" />
+                        <span>{style.label}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="flex h-full flex-col rounded-2xl border-0 bg-white shadow-none xl:col-span-5">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-1">
+            <CardTitle className="text-base font-bold text-slate-900">
+              Agenda Asesmen
+            </CardTitle>
+            <Link
+              href="/guru/asesmen"
+              className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              Lihat Semua
+            </Link>
+          </CardHeader>
+          <CardContent className="flex-1">
+            {agendaAssessments.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                Belum ada asesmen wajib yang dijadwalkan.
+              </p>
+            ) : (
+              <div className="space-y-1">
+                {agendaAssessments.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/guru/asesmen/${item.id}`}
+                    className="-mx-3 block rounded-xl px-3 py-2 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-900">
+                          {item.title}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {item.opensAtLabel}
+                        </p>
+                      </div>
+                      <StatusBadge
+                        status={
+                          item.status === "Ditutup"
+                            ? "Selesai"
+                            : item.status === "Berlangsung"
+                              ? "Berlangsung"
+                              : "Dijadwalkan"
+                        }
+                      />
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                      {item.topicName
+                        ? `Materi: ${item.topicName} (${item.opensAtLabel} s.d. ${item.closesAtLabel}).`
+                        : `Jendela pengerjaan: ${item.opensAtLabel} s.d. ${item.closesAtLabel}.`}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Baris 7: Tabel Daftar Siswa Interaktif (GUR-06) */}
+      <StudentTableCard
+        students={sortedStudents.map((row) => ({
+          studentId: row.studentId,
+          name: row.name,
+          className: row.className,
+          status: row.status,
+          weakTopics: row.weakTopics,
+          totalAnswers: row.totalAnswers,
+          overallAccuracy: row.overallAccuracy,
+          wajibPoints: row.wajibPoints,
+          practiceSessions: row.practiceSessions,
+        }))}
+        initialSearch={searchParams.q ?? ""}
+      />
     </div>
   );
 }

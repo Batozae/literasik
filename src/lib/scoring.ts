@@ -27,13 +27,9 @@ export interface LevelInfo {
 }
 
 /**
- * Menghitung level siswa berdasarkan total poin.
- * Ambang batas: [0, 60, 150, 250, 350]
- * Level 1: 0-59
- * Level 2: 60-149
- * Level 3: 150-249
- * Level 4: 250-349
- * Level 5: 350+
+ * Menghitung level siswa berdasarkan total poin (maksimum Level 10).
+ * Ambang batas: [0, 60, 150, 250, 350, 450, 550, 650, 750, 850]
+ * Level 1: 0-59 · Level 2: 60-149 · Level 3: 150-249 · ... · Level 10: 850+
  */
 export function calculateLevel(totalPoints: number): LevelInfo {
   const points = Math.max(0, totalPoints);

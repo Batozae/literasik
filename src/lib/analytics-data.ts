@@ -7,15 +7,21 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import type {
+  ClassComparisonItem,
   PeriodFilter,
+  PriorityInsight,
   RawAnswerWithSession,
   RawAssessment,
+  StatusDistributionItem,
 } from "@/lib/analytics";
 import {
   applyPeriodFilter,
+  computeClassComparison,
   computeTopicDifficulties,
   computeStudentStatus,
   computePillarScores,
+  computePriorityInsight,
+  computeStatusDistribution,
   computeTrendExtended,
   computeKpi,
 } from "@/lib/analytics";
@@ -95,6 +101,11 @@ export interface DashboardData {
     practiceSessions: number;
     lastActive: Date | null;
   }[];
+
+  // Decision support tambahan (D-01, D-02, D-03, D-08)
+  statusDistribution: StatusDistributionItem[];
+  classComparisons: ClassComparisonItem[];
+  priorityInsight: PriorityInsight;
 }
 
 // ─────────────────────────────────────────────
@@ -348,6 +359,29 @@ export async function getDashboardData(
   );
   const trend = computeTrendExtended(filteredAnswers, filteredAssessmentsForTrend);
 
+  // Decision support tambahan: distribusi status, perbandingan kelas, prioritas intervensi
+  const studentStatuses = studentRows.map((r) => r.status);
+  const statusDistribution = computeStatusDistribution(studentStatuses);
+  const activeClasses = selectedClassId
+    ? classOptions.filter((c) => c.id === selectedClassId)
+    : classOptions;
+  const classComparisons = computeClassComparison({
+    classes: activeClasses,
+    students: studentRows.map((r) => ({
+      id: r.studentId,
+      classId: studentMap.get(r.studentId)?.classId ?? 0,
+      status: r.status,
+    })),
+    wajibAnswers: filteredAnswers,
+    completedWajibSessionsByStudent,
+    openAssessmentCount: openAssessmentsInPeriod.length,
+  });
+  const priorityInsight = computePriorityInsight({
+    topicDifficulties,
+    studentStatuses,
+    classComparisons,
+  });
+
   return {
     classOptions,
     selectedClassId,
@@ -365,6 +399,9 @@ export async function getDashboardData(
       pillarCode: a.sourceTopic?.pillar.code ?? null,
     })),
     studentRows,
+    statusDistribution,
+    classComparisons,
+    priorityInsight,
   };
 }
 
