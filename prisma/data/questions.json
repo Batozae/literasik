@@ -116,6 +116,52 @@
             "isCorrect": false
           }
         ]
+      },
+      {
+        "text": "Saat mencari definisi frasa persis seperti \"efek rumah kaca\" di mesin pencari, cara paling efektif agar hasil tidak terpecah ke kata yang terpisah adalah...",
+        "difficulty": "MEDIUM",
+        "explanation": "Tanda kutip ganda memberi tahu mesin pencari agar menampilkan halaman yang memuat urutan kata persis sesuai frasa di dalamnya.",
+        "options": [
+          {
+            "text": "Menulis frasa tersebut di dalam tanda kutip ganda (\"efek rumah kaca\")",
+            "isCorrect": true
+          },
+          {
+            "text": "Menulis seluruh kata dengan huruf kapital semua tanpa spasi",
+            "isCorrect": false
+          },
+          {
+            "text": "Menambahkan banyak tanda seru di akhir kata kunci pencarian",
+            "isCorrect": false
+          },
+          {
+            "text": "Mengetikkan satu kata saja yaitu \"kaca\" agar hasilnya luas",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Sebuah artikel memuji suatu produk suplemen belajar secara berlebihan dan di bagian atas tertulis \"Konten Bersponsor\". Sikap paling kritis adalah...",
+        "difficulty": "HARD",
+        "explanation": "Konten bersponsor dibuat atas kerja sama promosi sehingga berpotensi bias. Bandingkan dengan sumber independen sebelum memercayai klaimnya.",
+        "options": [
+          {
+            "text": "Menyadari artikel tersebut bersifat promosi dan mencari pembanding dari sumber independen",
+            "isCorrect": true
+          },
+          {
+            "text": "Langsung memercayai semua klaimnya karena tampil di situs berita besar",
+            "isCorrect": false
+          },
+          {
+            "text": "Menjadikannya satu-satunya rujukan ilmiah untuk laporan tugas sekolah",
+            "isCorrect": false
+          },
+          {
+            "text": "Membagikannya ke grup kelas agar teman-teman segera membeli produknya",
+            "isCorrect": false
+          }
+        ]
       }
     ]
   },
@@ -233,6 +279,29 @@
           },
           {
             "text": "Keluar dari panggilan lalu mengerjakan tugas sendirian saja",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Kamu perlu menanyakan kejelasan tugas kepada guru lewat aplikasi pesan pada pukul 21.30 malam. Sikap komunikasi yang paling tepat adalah...",
+        "difficulty": "MEDIUM",
+        "explanation": "Menghargai waktu istirahat adalah bagian penting dari etika komunikasi daring. Pesan sebaiknya dikirim pada jam wajar dengan salam dan identitas yang jelas.",
+        "options": [
+          {
+            "text": "Menunda pengiriman hingga jam wajar keesokan harinya dengan salam, nama, kelas, dan pertanyaan yang jelas",
+            "isCorrect": true
+          },
+          {
+            "text": "Mengirim pesan singkat \"Bu, ini gimana?\" berulang kali sampai langsung dibalas",
+            "isCorrect": false
+          },
+          {
+            "text": "Menelepon guru beberapa kali malam itu juga agar cepat mendapat jawaban",
+            "isCorrect": false
+          },
+          {
+            "text": "Mengirim stiker tanpa menulis nama dan kelas karena merasa guru pasti kenal",
             "isCorrect": false
           }
         ]
@@ -356,6 +425,52 @@
             "isCorrect": false
           }
         ]
+      },
+      {
+        "text": "Ketika pendapat seseorang di kolom komentar berbeda dengan pendapatmu, tanggapan yang paling beretika adalah...",
+        "difficulty": "EASY",
+        "explanation": "Diskusi sehat di ruang digital berfokus pada gagasan dengan bahasa santun, bukan menyerang pribadi orang lain.",
+        "options": [
+          {
+            "text": "Menyampaikan argumen dengan bahasa sopan tanpa merendahkan pribadinya",
+            "isCorrect": true
+          },
+          {
+            "text": "Mengejek foto profil dan menertawakan pendapatnya bersama teman",
+            "isCorrect": false
+          },
+          {
+            "text": "Membalas dengan huruf kapital semua dan kata-kata kasar agar ia diam",
+            "isCorrect": false
+          },
+          {
+            "text": "Menyebarkan akunnya ke grup lain agar ramai-ramai diserang",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Temanmu mengajak membuat video lelucon (prank) dengan mengagetkan orang asing di tempat umum lalu mengunggahnya agar viral. Sikap paling tepat adalah...",
+        "difficulty": "HARD",
+        "explanation": "Konten yang merugikan, membuat orang lain tidak nyaman, atau merekam tanpa persetujuan melanggar etika dan dapat membahayakan pihak lain.",
+        "options": [
+          {
+            "text": "Menolak ajakan tersebut karena merugikan orang lain dan merekam tanpa izin",
+            "isCorrect": true
+          },
+          {
+            "text": "Tetap ikut asalkan nanti di akhir video mengucapkan maaf sambil tertawa",
+            "isCorrect": false
+          },
+          {
+            "text": "Merekam diam-diam dari jauh lalu tetap mengunggahnya tanpa blur wajah",
+            "isCorrect": false
+          },
+          {
+            "text": "Setuju melakukannya karena sedang tren dan bisa menambah pengikut",
+            "isCorrect": false
+          }
+        ]
       }
     ]
   },
@@ -473,6 +588,52 @@
           },
           {
             "text": "Memakai sandi yang sama lagi dengan huruf besar ditambahkan di awal",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Mengapa kata sandi seperti \"budi2013\" atau \"12345678\" sangat tidak disarankan?",
+        "difficulty": "EASY",
+        "explanation": "Nama sendiri, tahun lahir, dan urutan angka sangat mudah ditebak oleh orang lain maupun program peretas otomatis.",
+        "options": [
+          {
+            "text": "Sangat mudah ditebak oleh orang lain maupun program peretas otomatis",
+            "isCorrect": true
+          },
+          {
+            "text": "Tidak bisa dipakai untuk masuk melalui ponsel pintar",
+            "isCorrect": false
+          },
+          {
+            "text": "Membuat kuota internet menjadi lebih cepat habis saat login",
+            "isCorrect": false
+          },
+          {
+            "text": "Akan langsung menghapus seluruh data akun dalam satu hari",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Setelah selesai mengerjakan tugas menggunakan akun pribadimu di komputer laboratorium sekolah, langkah keamanan wajib yang harus dilakukan adalah...",
+        "difficulty": "MEDIUM",
+        "explanation": "Keluar (logout) dari akun dan menolak penyimpanan kata sandi mencegah pengguna komputer berikutnya mengakses akun pribadimu.",
+        "options": [
+          {
+            "text": "Keluar (logout) dari semua akun dan tidak memilih fitur \"Simpan kata sandi\" di peramban",
+            "isCorrect": true
+          },
+          {
+            "text": "Langsung menutup jendela peramban tanpa keluar agar nanti cepat masuk lagi",
+            "isCorrect": false
+          },
+          {
+            "text": "Menyimpan kata sandi di peramban supaya tidak lupa pada pertemuan berikutnya",
+            "isCorrect": false
+          },
+          {
+            "text": "Membiarkan akun tetap terbuka karena layar komputer akan mati sendiri",
             "isCorrect": false
           }
         ]
@@ -596,6 +757,52 @@
             "isCorrect": false
           }
         ]
+      },
+      {
+        "text": "Nomor tak dikenal mengirim berkas bernama \"Undangan_Resmi.apk\" lewat aplikasi pesan dan memintamu membukanya. Langkah paling aman adalah...",
+        "difficulty": "EASY",
+        "explanation": "Berkas .apk dari pengirim tidak dikenal sering berisi malware yang dapat mencuri kode OTP, pesan, dan data akun di ponsel.",
+        "options": [
+          {
+            "text": "Tidak mengunduh atau memasangnya, lalu menghapus pesan dan memblokir pengirimnya",
+            "isCorrect": true
+          },
+          {
+            "text": "Langsung memasang berkas tersebut untuk melihat siapa yang mengundang",
+            "isCorrect": false
+          },
+          {
+            "text": "Meneruskan berkas itu ke grup keluarga untuk menanyakan isinya",
+            "isCorrect": false
+          },
+          {
+            "text": "Mengubah nama berkas menjadi .pdf lalu tetap membukanya",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Sebuah pesan mengarahkanmu ke tautan \"sekolah-beasiswa-resmi.xyz\" untuk mengisi data akun dan kata sandi email. Cara mengenali potensi penipuan pada tautan ini adalah...",
+        "difficulty": "HARD",
+        "explanation": "Pelaku phishing sering memakai domain mencurigakan yang meniru nama instansi resmi dan meminta data sensitif seperti kata sandi.",
+        "options": [
+          {
+            "text": "Domainnya tidak memakai alamat resmi sekolah/pemerintah dan meminta kata sandi secara tidak wajar",
+            "isCorrect": true
+          },
+          {
+            "text": "Alamat tautannya terlalu pendek sehingga pasti tidak resmi",
+            "isCorrect": false
+          },
+          {
+            "text": "Semua situs yang memiliki tanda hubung (-) di alamatnya pasti penipuan",
+            "isCorrect": false
+          },
+          {
+            "text": "Tautan aman selama halaman webnya menampilkan logo sekolah yang rapi",
+            "isCorrect": false
+          }
+        ]
       }
     ]
   },
@@ -713,6 +920,29 @@
           },
           {
             "text": "Berhenti memakai internet sama sekali sepanjang waktu",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Manakah yang termasuk contoh jejak digital pasif?",
+        "difficulty": "MEDIUM",
+        "explanation": "Jejak digital pasif terekam otomatis saat kita beraktivitas daring (seperti riwayat pencarian, cookie, dan data lokasi), sedangkan unggahan dan komentar adalah jejak aktif.",
+        "options": [
+          {
+            "text": "Riwayat pencarian, cookie peramban, dan data lokasi yang terekam otomatis",
+            "isCorrect": true
+          },
+          {
+            "text": "Foto liburan yang sengaja kamu unggah beserta keterangannya",
+            "isCorrect": false
+          },
+          {
+            "text": "Komentar yang kamu tulis pada unggahan teman di media sosial",
+            "isCorrect": false
+          },
+          {
+            "text": "Video presentasi yang kamu kirim ke kanal kelas secara sadar",
             "isCorrect": false
           }
         ]
@@ -836,6 +1066,52 @@
             "isCorrect": false
           }
         ]
+      },
+      {
+        "text": "Agar ratusan berkas tugas selama satu tahun ajaran tidak bercampur dan mudah dicari, kebiasaan terbaik adalah...",
+        "difficulty": "EASY",
+        "explanation": "Struktur folder berdasarkan semester dan mata pelajaran membuat pencarian serta pengumpulan tugas jauh lebih cepat dan rapi.",
+        "options": [
+          {
+            "text": "Mengelompokkan berkas ke dalam folder berdasarkan semester dan mata pelajaran",
+            "isCorrect": true
+          },
+          {
+            "text": "Menyimpan seluruh berkas di layar utama (Desktop) tanpa folder",
+            "isCorrect": false
+          },
+          {
+            "text": "Memberi nama semua berkas dengan \"Tugas_Baru\" lalu menimpanya setiap minggu",
+            "isCorrect": false
+          },
+          {
+            "text": "Menghapus berkas lama setiap selesai dikumpulkan tanpa cadangan",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Kamu ingin membagikan slide presentasi ke seluruh teman sekelas agar mereka bisa membaca materi tanpa dapat mengubah isinya. Izin akses tautan yang tepat adalah...",
+        "difficulty": "MEDIUM",
+        "explanation": "Izin \"Hanya lihat\" (Viewer) memungkinkan penerima membaca atau mempelajari materi sambil menjaga isi berkas asli tetap aman dari perubahan tak sengaja.",
+        "options": [
+          {
+            "text": "Hanya lihat (Viewer)",
+            "isCorrect": true
+          },
+          {
+            "text": "Dapat mengedit (Editor)",
+            "isCorrect": false
+          },
+          {
+            "text": "Pemilik bersama (Owner) untuk semua orang",
+            "isCorrect": false
+          },
+          {
+            "text": "Membagikan kata sandi akun penyimpanan awanmu ke grup kelas",
+            "isCorrect": false
+          }
+        ]
       }
     ]
   },
@@ -953,6 +1229,52 @@
           },
           {
             "text": "Korban selalu mengetahui siapa identitas pelakunya",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Saat melihat seseorang dirundung di kolom komentar media sosial, peran saksi yang positif (upstander) adalah...",
+        "difficulty": "EASY",
+        "explanation": "Saksi yang positif membantu memutus rantai perundungan dengan mendukung korban, melaporkan akun pelaku, dan tidak ikut memperluas ejekan.",
+        "options": [
+          {
+            "text": "Memberi dukungan pada korban, melaporkan komentar pelaku, dan tidak ikut menyebarkannya",
+            "isCorrect": true
+          },
+          {
+            "text": "Ikut tertawa di komentar agar dianggap kompak oleh teman-teman",
+            "isCorrect": false
+          },
+          {
+            "text": "Membagikan ulang ejekan tersebut ke cerita (story) supaya lebih ramai",
+            "isCorrect": false
+          },
+          {
+            "text": "Membalas pelaku dengan hinaan yang lebih kasar di depan umum",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Mengapa korban perundungan siber disarankan menyimpan tangkapan layar (screenshot) pesan dan profil pelaku sebelum memblokirnya?",
+        "difficulty": "HARD",
+        "explanation": "Bukti tangkapan layar beserta tanggal dan nama akun membantu orang tua, guru, atau pihak berwenang menindaklanjuti laporan bila pelaku menghapus pesannya.",
+        "options": [
+          {
+            "text": "Sebagai bukti tertulis jika sewaktu-waktu diperlukan untuk melapor kepada orang tua, guru, atau pihak platform",
+            "isCorrect": true
+          },
+          {
+            "text": "Untuk diunggah balik ke media sosial agar pelaku ikut merasa malu",
+            "isCorrect": false
+          },
+          {
+            "text": "Agar pesan tersebut bisa dibaca ulang setiap hari sebagai bahan debat",
+            "isCorrect": false
+          },
+          {
+            "text": "Karena akun pelaku tidak bisa diblokir sebelum mengambil tangkapan layar",
             "isCorrect": false
           }
         ]
@@ -1076,6 +1398,29 @@
             "isCorrect": false
           }
         ]
+      },
+      {
+        "text": "Sebuah foto daring berlisensi Creative Commons Attribution (CC BY). Artinya saat menggunakannya untuk poster sekolah, kamu...",
+        "difficulty": "MEDIUM",
+        "explanation": "Lisensi CC BY mengizinkan karya dipakai secara gratis selama pengguna tetap mencantumkan kredit nama pencipta dan sumbernya.",
+        "options": [
+          {
+            "text": "Boleh memakainya secara gratis dengan tetap mencantumkan nama pencipta dan sumbernya",
+            "isCorrect": true
+          },
+          {
+            "text": "Boleh mengakuinya sebagai foto hasil jepretanmu sendiri",
+            "isCorrect": false
+          },
+          {
+            "text": "Sama sekali tidak boleh mengunduh atau menampilkannya di presentasi",
+            "isCorrect": false
+          },
+          {
+            "text": "Wajib membayar biaya royalti terlebih dahulu sebelum memakai foto itu",
+            "isCorrect": false
+          }
+        ]
       }
     ]
   },
@@ -1193,6 +1538,52 @@
           },
           {
             "text": "Aman bila sinyal Wi-Fi-nya terlihat kuat dan stabil",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Mengapa kita tidak boleh mengunggah foto kartu pelajar atau tiket perjalanan secara terbuka di media sosial?",
+        "difficulty": "EASY",
+        "explanation": "Kartu pelajar dan tiket memuat data pribadi sensitif (seperti NISN, alamat, jadwal perjalanan, atau kode batang) yang dapat disalahgunakan pihak tak bertanggung jawab.",
+        "options": [
+          {
+            "text": "Memuat data identitas dan kode penting yang berisiko disalahgunakan orang lain",
+            "isCorrect": true
+          },
+          {
+            "text": "Foto kartu tidak disukai oleh algoritma media sosial",
+            "isCorrect": false
+          },
+          {
+            "text": "Membuat kamera ponsel menjadi rusak karena memotret kode batang",
+            "isCorrect": false
+          },
+          {
+            "text": "Tiket perjalanan otomatis hangus jika pernah difoto dengan ponsel",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Apa manfaat utama menonaktifkan penanda lokasi otomatis (geotagging) pada unggahan media sosial yang bersifat publik?",
+        "difficulty": "MEDIUM",
+        "explanation": "Menonaktifkan geotagging mencegah orang asing melacak alamat rumah, rutinitas harian, atau keberadaanmu secara langsung (real-time).",
+        "options": [
+          {
+            "text": "Mencegah orang asing melacak alamat rumah dan kebiasaan lokasi harianmu secara langsung",
+            "isCorrect": true
+          },
+          {
+            "text": "Membuat resolusi foto menjadi jauh lebih tajam dan berwarna",
+            "isCorrect": false
+          },
+          {
+            "text": "Menambah jumlah pengikut akun secara otomatis setiap kali mengunggah",
+            "isCorrect": false
+          },
+          {
+            "text": "Menghapus seluruh komentar orang lain di unggahan lama",
             "isCorrect": false
           }
         ]
@@ -1316,6 +1707,52 @@
             "isCorrect": false
           }
         ]
+      },
+      {
+        "text": "Sebelum membagikan sebuah tautan berita penting ke grup kelas, hal sederhana yang wajib dicek selain isi beritanya adalah...",
+        "difficulty": "EASY",
+        "explanation": "Berita lama sering dibagikan ulang seolah kejadian hari ini sehingga menimbulkan kepanikan; memeriksa tanggal terbit dan media penerbit mencegah salah informasi.",
+        "options": [
+          {
+            "text": "Tanggal terbit berita dan kredibilitas media penerbitnya",
+            "isCorrect": true
+          },
+          {
+            "text": "Jumlah emoji yang dipakai pengirim pesan sebelumnya",
+            "isCorrect": false
+          },
+          {
+            "text": "Warna latar belakang halaman situs berita tersebut",
+            "isCorrect": false
+          },
+          {
+            "text": "Panjang pendeknya alamat tautan berita tanpa membukanya",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Beredar video singkat seorang tokoh mengucapkan pernyataan mengejutkan, namun gerak bibirnya tampak kurang sinkron dan tidak ada satu pun media resmi yang memberitakannya. Sikap paling tepat adalah...",
+        "difficulty": "HARD",
+        "explanation": "Video rekayasa AI (deepfake) sering memiliki kejanggalan visual/audio dan tidak terkonfirmasi oleh sumber resmi. Tahan diri untuk tidak menyebarkannya sebelum terverifikasi.",
+        "options": [
+          {
+            "text": "Mewaspadai kemungkinan rekayasa AI (deepfake), tidak menyebarkannya, dan mengecek konfirmasi di media tepercaya",
+            "isCorrect": true
+          },
+          {
+            "text": "Langsung percaya dan meneruskannya karena berupa video sehingga pasti asli",
+            "isCorrect": false
+          },
+          {
+            "text": "Memotong bagian video yang paling heboh lalu mengunggahnya ulang",
+            "isCorrect": false
+          },
+          {
+            "text": "Menulis komentar marah pada akun tokoh tersebut tanpa mencari kebenarannya",
+            "isCorrect": false
+          }
+        ]
       }
     ]
   },
@@ -1433,6 +1870,29 @@
           },
           {
             "text": "Membuat grup tandingan untuk menyerang balik mereka",
+            "isCorrect": false
+          }
+        ]
+      },
+      {
+        "text": "Ketika melihat unggahan tarian atau tradisi daerah lain yang tampak berbeda dari kebiasaanmu di media sosial, sikap toleran yang tepat adalah...",
+        "difficulty": "MEDIUM",
+        "explanation": "Ruang digital yang sehat menghargai keberagaman budaya sebagai kekayaan bersama tanpa membandingkan atau merendahkan tradisi lain.",
+        "options": [
+          {
+            "text": "Menghargai keunikannya dan memandang keberagaman budaya sebagai kekayaan bersama",
+            "isCorrect": true
+          },
+          {
+            "text": "Menulis komentar bahwa tradisi tersebut aneh dan ketinggalan zaman",
+            "isCorrect": false
+          },
+          {
+            "text": "Membuat video parodi untuk menertawakan pakaian adat daerah tersebut",
+            "isCorrect": false
+          },
+          {
+            "text": "Melaporkan unggahan tersebut agar dihapus hanya karena berbeda budaya",
             "isCorrect": false
           }
         ]

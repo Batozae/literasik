@@ -39,8 +39,8 @@ export function validateQuestions(value: unknown): string[] {
     if (seenTopics.has(topic.topic)) errors.push(`Materi duplikat: ${topic.topic}.`);
     seenTopics.add(topic.topic);
 
-    if (!Array.isArray(topic.items) || topic.items.length !== 5) {
-      errors.push(`${topic.topic}: harus memiliki tepat 5 soal.`);
+    if (!Array.isArray(topic.items) || topic.items.length < 5) {
+      errors.push(`${topic.topic}: harus memiliki minimal 5 soal.`);
       continue;
     }
 

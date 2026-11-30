@@ -273,15 +273,19 @@ async function main(): Promise<void> {
           },
         });
 
-        questionRecords.push({
-          id: createdQ.id,
-          options: createdQ.options.map((o) => ({ id: o.id, isCorrect: o.isCorrect })),
-        });
+        // 5 soal pertama masuk ke asesmen WAJIB awal (DAT-02); soal tambahan
+        // tetap tersimpan di Bank Soal untuk latihan & penyusunan asesmen baru (D-04).
+        if (order < 5) {
+          questionRecords.push({
+            id: createdQ.id,
+            options: createdQ.options.map((o) => ({ id: o.id, isCorrect: o.isCorrect })),
+          });
 
-        assessmentQuestions.push({
-          order: order + 1,
-          questionId: createdQ.id,
-        });
+          assessmentQuestions.push({
+            order: order + 1,
+            questionId: createdQ.id,
+          });
+        }
       }
 
       const assessmentRecord = await prisma.assessment.create({
