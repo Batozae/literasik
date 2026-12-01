@@ -203,6 +203,83 @@ interface TrendPoint {
   participantCount: number;
 }
 
+function wrapAxisLabel(
+  text: string,
+  maxCharsPerLine = 14,
+  maxLines = 2,
+): string[] {
+  const words = text.trim().split(/\s+/);
+  const lines: string[] = [];
+  let current = "";
+
+  for (let i = 0; i < words.length; i += 1) {
+    const word = words[i];
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine) {
+      current = candidate;
+      continue;
+    }
+
+    if (lines.length === maxLines - 1) {
+      const remaining = current ? `${current} ${word}` : word;
+      const truncated =
+        remaining.length > maxCharsPerLine
+          ? `${remaining.slice(0, maxCharsPerLine - 1).trimEnd()}…`
+          : remaining;
+      lines.push(truncated);
+      return lines;
+    }
+
+    if (current) {
+      lines.push(current);
+      current = word;
+    } else {
+      lines.push(`${word.slice(0, maxCharsPerLine - 1)}…`);
+      current = "";
+    }
+  }
+
+  if (current) {
+    lines.push(
+      current.length > maxCharsPerLine
+        ? `${current.slice(0, maxCharsPerLine - 1).trimEnd()}…`
+        : current,
+    );
+  }
+
+  return lines.slice(0, maxLines);
+}
+
+interface CustomXAxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: string };
+}
+
+function TrendXAxisTick({ x = 0, y = 0, payload }: CustomXAxisTickProps) {
+  const raw = String(payload?.value ?? "");
+  const lines = wrapAxisLabel(raw, 14, 2);
+
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={12}
+        textAnchor="middle"
+        fill="#475569"
+        fontSize={10.5}
+      >
+        {lines.map((line, index) => (
+          <tspan key={index} x={0} dy={index === 0 ? 0 : 13}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
+
 export function TrendChart({ points }: { points: TrendPoint[] }) {
   if (!points.length) {
     return (
@@ -226,16 +303,18 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 
   return (
     <div className="space-y-2">
-      <ResponsiveContainer width="100%" height={225}>
-        <LineChart data={data} margin={{ top: 10, right: 20, left: -12, bottom: 0 }}>
+      <ResponsiveContainer width="100%" height={235}>
+        <LineChart
+          data={data}
+          margin={{ top: 12, right: 24, left: -8, bottom: 4 }}
+        >
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 11, fill: "#475569" }}
+            tick={<TrendXAxisTick />}
             interval={0}
-            angle={-18}
-            textAnchor="end"
-            height={52}
+            padding={{ left: 28, right: 28 }}
+            height={44}
             axisLine={false}
             tickLine={false}
           />
@@ -252,7 +331,10 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
               name === "akurasi" ? `${value}%` : value,
               name === "akurasi" ? "Akurasi" : "Peserta",
             ]}
-            labelFormatter={(label) => `Materi: ${label}`}
+            labelFormatter={(label, payload) => {
+              const tanggal = payload?.[0]?.payload?.tanggal;
+              return tanggal ? `Materi: ${label} (${tanggal})` : `Materi: ${label}`;
+            }}
             contentStyle={DARK_TOOLTIP_STYLE}
             itemStyle={{ color: "#FFFFFF" }}
             labelStyle={{ color: "#CBD5E1", fontWeight: 600 }}
@@ -261,13 +343,23 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
             y={60}
             stroke="#FB7185"
             strokeDasharray="4 4"
-            label={{ value: "60%", fontSize: 10, fill: "#FB7185" }}
+            label={{
+              value: "60%",
+              position: "insideTopRight",
+              fontSize: 10,
+              fill: "#FB7185",
+            }}
           />
           <ReferenceLine
             y={80}
             stroke="#34D399"
             strokeDasharray="4 4"
-            label={{ value: "80%", fontSize: 10, fill: "#34D399" }}
+            label={{
+              value: "80%",
+              position: "insideTopRight",
+              fontSize: 10,
+              fill: "#34D399",
+            }}
           />
           <Line
             type="monotone"

@@ -199,17 +199,33 @@ export function StudentTableCard({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[780px] text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-xs font-medium uppercase tracking-wide text-slate-500">
-                  <th className="pb-2 text-left">Nama</th>
-                  <th className="pb-2 text-left">Kelas</th>
-                  <th className="pb-2 text-left">Status</th>
-                  <th className="pb-2 text-right">Jawaban</th>
-                  <th className="pb-2 text-right">Akurasi</th>
-                  <th className="pb-2 text-right">Poin Wajib</th>
-                  <th className="pb-2 text-right">Latihan</th>
-                  <th className="pb-2 text-right">Detail</th>
+                  <th className="py-2.5 pr-4 pl-0 text-left whitespace-nowrap">
+                    Nama
+                  </th>
+                  <th className="px-3 py-2.5 text-left whitespace-nowrap">
+                    Kelas
+                  </th>
+                  <th className="px-3 py-2.5 text-left whitespace-nowrap">
+                    Status
+                  </th>
+                  <th className="px-3 py-2.5 text-right whitespace-nowrap">
+                    Jawaban
+                  </th>
+                  <th className="px-3 py-2.5 text-right whitespace-nowrap">
+                    Akurasi
+                  </th>
+                  <th className="px-3 py-2.5 text-right whitespace-nowrap">
+                    Poin Wajib
+                  </th>
+                  <th className="px-3 py-2.5 text-right whitespace-nowrap">
+                    Latihan
+                  </th>
+                  <th className="py-2.5 pr-0 pl-4 text-right whitespace-nowrap">
+                    Detail
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -218,33 +234,38 @@ export function StudentTableCard({
                     key={row.studentId}
                     className="border-b border-slate-100/80 transition-colors last:border-0 hover:bg-slate-50"
                   >
-                    <td className="py-2.5 pr-3">
+                    <td className="max-w-[260px] py-3 pr-4 pl-0 lg:max-w-[340px]">
                       <p className="font-medium text-slate-900">{row.name}</p>
                       {row.weakTopics.length > 0 && (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-rose-600">
+                        <p
+                          title={`Materi lemah: ${row.weakTopics.join(", ")}`}
+                          className="mt-0.5 truncate text-xs text-rose-600"
+                        >
                           Materi lemah: {row.weakTopics.join(", ")}
                         </p>
                       )}
                     </td>
-                    <td className="py-2.5 text-slate-600">{row.className}</td>
-                    <td className="py-2.5">
+                    <td className="px-3 py-3 whitespace-nowrap text-slate-600">
+                      {row.className}
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <StatusBadge status={row.status} />
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-slate-600">
+                    <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums text-slate-600">
                       {row.totalAnswers}
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-slate-900">
+                    <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums text-slate-900">
                       {row.overallAccuracy !== null
                         ? `${(row.overallAccuracy * 100).toFixed(1)}%`
                         : "—"}
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-slate-900">
+                    <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums text-slate-900">
                       {row.wajibPoints}
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-slate-600">
+                    <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums text-slate-600">
                       {row.practiceSessions}
                     </td>
-                    <td className="py-2.5 text-right">
+                    <td className="py-3 pr-0 pl-4 text-right whitespace-nowrap">
                       <Link href={`/guru/siswa/${row.studentId}`}>
                         <Button
                           variant="secondary"
