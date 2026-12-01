@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  AssessmentDeleteButton,
   AssessmentStatusToggle,
   AssessmentWindowActions,
 } from "./assessment-controls";
@@ -326,6 +327,13 @@ async function TeacherAssessmentsContent() {
                           >
                             <Link href={`/guru/asesmen/${asm.id}`}>Kelola</Link>
                           </Button>
+                          <AssessmentDeleteButton
+                            assessmentId={asm.id}
+                            assessmentTitle={asm.title}
+                            questionCount={asm.questions.length}
+                            sessionCount={asm.sessions.length}
+                            compact
+                          />
                         </div>
                       </TableCell>
                     </TableRow>
@@ -452,14 +460,23 @@ async function TeacherAssessmentsContent() {
                         />
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          asChild
-                          variant="secondary"
-                          size="sm"
-                          className="rounded-lg bg-slate-100 font-semibold text-indigo-950 hover:bg-indigo-50 hover:text-indigo-700"
-                        >
-                          <Link href={`/guru/asesmen/${asm.id}`}>Kelola</Link>
-                        </Button>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <Button
+                            asChild
+                            variant="secondary"
+                            size="sm"
+                            className="rounded-lg bg-slate-100 font-semibold text-indigo-950 hover:bg-indigo-50 hover:text-indigo-700"
+                          >
+                            <Link href={`/guru/asesmen/${asm.id}`}>Kelola</Link>
+                          </Button>
+                          <AssessmentDeleteButton
+                            assessmentId={asm.id}
+                            assessmentTitle={asm.title}
+                            questionCount={asm.questions.length}
+                            sessionCount={asm.sessions.length}
+                            compact
+                          />
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

@@ -24,6 +24,7 @@ import { StatusBadge, type StatusType } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { updateAssessmentAction } from "../actions";
 import {
+  AssessmentDeleteButton,
   AssessmentStatusToggle,
   AssessmentWindowActions,
 } from "../assessment-controls";
@@ -185,6 +186,13 @@ async function TeacherAssessmentDetailContent({
               status={scheduleStatus}
             />
           )}
+          <AssessmentDeleteButton
+            assessmentId={assessment.id}
+            assessmentTitle={assessment.title}
+            questionCount={assessment.questions.length}
+            sessionCount={assessment.sessions.length}
+            redirectAfterDelete
+          />
         </div>
       </header>
 

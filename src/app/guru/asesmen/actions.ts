@@ -608,3 +608,72 @@ export async function closeAssessmentNowAction(
   }
 }
 
+/**
+ * Menghapus asesmen beserta relasinya (AssessmentQuestion, AssessmentClass,
+ * dan sesi terkait bila ada) tanpa menghapus soal di bank soal, sehingga soal
+ * yang sebelumnya dipakai otomatis tersedia kembali untuk asesmen lain.
+ */
+export async function deleteAssessmentAction(
+  assessmentId: number,
+  shouldRedirect = false,
+): Promise<{ ok: boolean; message?: string }> {
+  const teacher = await requireTeacher();
+  if (!Number.isInteger(assessmentId) || assessmentId < 1) notFound();
+
+  await assertAssessmentAccess(teacher.id, assessmentId);
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const sessions = await tx.assessmentSession.findMany({
+        where: { assessmentId },
+        select: { id: true },
+      });
+      const sessionIds = sessions.map((s) => s.id);
+
+      if (sessionIds.length > 0) {
+        await tx.pointEvent.deleteMany({
+          where: { sessionId: { in: sessionIds } },
+        });
+        await tx.answer.deleteMany({
+          where: { sessionId: { in: sessionIds } },
+        });
+        await tx.assessmentSession.deleteMany({
+          where: { id: { in: sessionIds } },
+        });
+      }
+
+      await tx.assessmentQuestion.deleteMany({
+        where: { assessmentId },
+      });
+      await tx.assessmentClass.deleteMany({
+        where: { assessmentId },
+      });
+      await tx.assessment.delete({
+        where: { id: assessmentId },
+      });
+    });
+  } catch {
+    return {
+      ok: false,
+      message: "Asesmen tidak dapat dihapus saat ini. Coba lagi.",
+    };
+  }
+
+  revalidatePath("/guru");
+  revalidatePath("/guru/asesmen");
+  revalidatePath("/guru/asesmen/baru");
+  revalidatePath("/guru/soal");
+  revalidatePath("/guru/peringkat");
+  revalidatePath("/siswa");
+  revalidatePath("/siswa/asesmen");
+  revalidatePath("/siswa/latihan");
+  revalidatePath("/siswa/peringkat");
+  revalidatePath("/siswa/riwayat");
+
+  if (shouldRedirect) {
+    redirect("/guru/asesmen");
+  }
+
+  return { ok: true };
+}
+

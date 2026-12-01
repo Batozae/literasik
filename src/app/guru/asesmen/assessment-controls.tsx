@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Play, Square, CheckCircle2 } from "lucide-react";
+import { Play, Square, CheckCircle2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import type { AssessmentStatus } from "@/lib/schedule";
 import {
   closeAssessmentNowAction,
+  deleteAssessmentAction,
   openAssessmentNowAction,
   setAssessmentActiveAction,
 } from "./actions";
@@ -319,6 +320,125 @@ export function AssessmentWindowActions({
               className="rounded-lg bg-rose-600 text-white hover:bg-rose-700"
             >
               {pending ? "Menutup..." : "Ya, tutup sekarang"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export function AssessmentDeleteButton({
+  assessmentId,
+  assessmentTitle,
+  questionCount,
+  sessionCount,
+  redirectAfterDelete = false,
+  compact = false,
+}: {
+  assessmentId: number;
+  assessmentTitle: string;
+  questionCount: number;
+  sessionCount: number;
+  redirectAfterDelete?: boolean;
+  compact?: boolean;
+}) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+
+  function handleConfirmDelete() {
+    setErrorMessage(null);
+    startTransition(async () => {
+      const result = await deleteAssessmentAction(
+        assessmentId,
+        redirectAfterDelete,
+      );
+      if (result && !result.ok) {
+        setErrorMessage(
+          result.message ?? "Asesmen tidak dapat dihapus saat ini.",
+        );
+        return;
+      }
+      setConfirmOpen(false);
+      if (!redirectAfterDelete) {
+        router.refresh();
+      }
+    });
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={pending}
+        onClick={() => {
+          setErrorMessage(null);
+          setConfirmOpen(true);
+        }}
+        aria-label={`Hapus asesmen ${assessmentTitle}`}
+        title={`Hapus asesmen ${assessmentTitle}`}
+        className="gap-1.5 rounded-lg border-rose-200 bg-white px-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700 active:scale-95"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+        <span>{compact ? "Hapus" : "Hapus Asesmen"}</span>
+      </Button>
+
+      <Dialog
+        open={confirmOpen}
+        onOpenChange={(next) => {
+          if (!pending) setConfirmOpen(next);
+        }}
+      >
+        <DialogContent className="rounded-xl">
+          <DialogHeader>
+            <DialogTitle>Hapus asesmen?</DialogTitle>
+            <DialogDescription>
+              Asesmen <strong>{assessmentTitle}</strong> akan dihapus permanen.{" "}
+              <strong>{questionCount} soal</strong> yang dipakai pada asesmen
+              ini tidak akan ikut terhapus dan otomatis tersedia kembali di bank
+              soal untuk digunakan pada asesmen lain.
+            </DialogDescription>
+          </DialogHeader>
+
+          {sessionCount > 0 ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+              <strong>Perhatian:</strong> Asesmen ini sudah memiliki{" "}
+              <strong>{sessionCount} sesi pengerjaan siswa</strong>. Menghapus
+              asesmen akan turut menghapus riwayat sesi, jawaban, dan poin yang
+              terkait dengan asesmen ini.
+            </div>
+          ) : null}
+
+          {errorMessage ? (
+            <p
+              role="alert"
+              className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700"
+            >
+              {errorMessage}
+            </p>
+          ) : null}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={pending}
+              onClick={() => setConfirmOpen(false)}
+              className="rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              disabled={pending}
+              onClick={handleConfirmDelete}
+              className="rounded-lg bg-rose-600 text-white hover:bg-rose-700"
+            >
+              {pending ? "Menghapus..." : "Ya, hapus asesmen"}
             </Button>
           </DialogFooter>
         </DialogContent>
